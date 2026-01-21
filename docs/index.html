@@ -1,28 +1,32 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RL Playground - Street Crossing Documentation</title>
-    
+
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
     <!-- Styles -->
     <link rel="stylesheet" href="assets/style.css">
-    
+
     <!-- Mermaid.js for diagrams -->
     <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
-    
+
     <!-- Chart.js for visualizations -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    
+
     <!-- MathJax for equations -->
     <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
+
 <body>
     <!-- Navigation -->
     <nav class="nav">
@@ -36,6 +40,7 @@
                 <li><a href="#algorithm">Algorithm</a></li>
                 <li><a href="#decisions">Decisions</a></li>
                 <li><a href="#results">Results</a></li>
+                <li><a href="#fine-tuning">Fine-Tuning</a></li>
             </ul>
         </div>
     </nav>
@@ -46,7 +51,7 @@
             <h1>Pedestrian Street Crossing</h1>
             <p class="subtitle">Reinforcement Learning for Safe Urban Navigation</p>
             <p class="description">
-                A deep dive into designing, implementing, and training an RL agent to safely 
+                A deep dive into designing, implementing, and training an RL agent to safely
                 cross a multi-lane road with stochastic traffic during rush hour conditions.
             </p>
             <div>
@@ -63,26 +68,26 @@
             <h2>📚 Background</h2>
             <p>Understanding the intersection of reinforcement learning and autonomous decision-making</p>
         </div>
-        
+
         <div class="card" style="margin-bottom: 2rem;">
             <h3>What is Reinforcement Learning?</h3>
             <p>
-                Reinforcement Learning (RL) is a paradigm of machine learning where an <strong>agent</strong> 
-                learns to make decisions by interacting with an <strong>environment</strong>. The agent takes 
-                <strong>actions</strong>, observes the resulting <strong>state</strong> and <strong>reward</strong>, 
+                Reinforcement Learning (RL) is a paradigm of machine learning where an <strong>agent</strong>
+                learns to make decisions by interacting with an <strong>environment</strong>. The agent takes
+                <strong>actions</strong>, observes the resulting <strong>state</strong> and <strong>reward</strong>,
                 and updates its <strong>policy</strong> to maximize cumulative reward over time.
             </p>
-            
+
             <div class="diagram-container">
                 <h4>Agent-Environment Interaction Loop</h4>
                 <div class="mermaid">
-flowchart LR
-    A[Agent] -->|Action a_t| E[Environment]
-    E -->|State s_t+1| A
-    E -->|Reward r_t| A
-    
-    style A fill:#6366f1,stroke:#4f46e5,color:#fff
-    style E fill:#10b981,stroke:#059669,color:#fff
+                    flowchart LR
+                    A[Agent] -->|Action a_t| E[Environment]
+                    E -->|State s_t+1| A
+                    E -->|Reward r_t| A
+
+                    style A fill:#6366f1,stroke:#4f46e5,color:#fff
+                    style E fill:#10b981,stroke:#059669,color:#fff
                 </div>
             </div>
         </div>
@@ -92,7 +97,7 @@ flowchart LR
                 <div class="card-icon primary">🎯</div>
                 <h3>Why RL for Street Crossing?</h3>
                 <p>
-                    Pedestrian crossing decisions involve uncertainty, sequential decision-making, 
+                    Pedestrian crossing decisions involve uncertainty, sequential decision-making,
                     and a clear trade-off between safety and efficiency—perfect for RL formulation.
                 </p>
             </div>
@@ -100,7 +105,7 @@ flowchart LR
                 <div class="card-icon secondary">🔬</div>
                 <h3>Research Context</h3>
                 <p>
-                    RL has been applied to autonomous vehicles, robot navigation, and traffic control. 
+                    RL has been applied to autonomous vehicles, robot navigation, and traffic control.
                     Pedestrian models are crucial for testing autonomous driving systems.
                 </p>
             </div>
@@ -108,7 +113,7 @@ flowchart LR
                 <div class="card-icon accent">⚡</div>
                 <h3>Real-World Applications</h3>
                 <p>
-                    Understanding pedestrian behavior helps design safer crosswalks, traffic signals, 
+                    Understanding pedestrian behavior helps design safer crosswalks, traffic signals,
                     and autonomous vehicle decision systems.
                 </p>
             </div>
@@ -134,7 +139,7 @@ flowchart LR
         <div class="card" style="margin-bottom: 2rem;">
             <h3>What is Gymnasium?</h3>
             <p>
-                <a href="https://gymnasium.farama.org/" target="_blank" style="color: var(--primary);">Gymnasium</a> 
+                <a href="https://gymnasium.farama.org/" target="_blank" style="color: var(--primary);">Gymnasium</a>
                 (formerly OpenAI Gym) is the de facto standard API for RL environments. It provides:
             </p>
             <ul style="margin-top: 1rem; padding-left: 1.5rem; color: var(--text-secondary);">
@@ -148,31 +153,30 @@ flowchart LR
         <div class="diagram-container">
             <h4>Gymnasium Environment Interface</h4>
             <div class="mermaid">
-classDiagram
-    class Env {
-        +observation_space: Space
-        +action_space: Space
-        +reset(seed) tuple[obs, info]
-        +step(action) tuple[obs, reward, terminated, truncated, info]
-        +render() None
-        +close() None
-    }
-    
-    class StreetCrossingEnv {
-        +config: StreetCrossingConfig
-        +traffic_generator: TrafficGenerator
-        +agent_position: int
-        +cars: list~Car~
-        +_get_obs() dict
-        +_check_collision() bool
-    }
-    
-    Env <|-- StreetCrossingEnv
-            </div>
-        </div>
+                classDiagram
+                class Env {
+                +observation_space: Space
+                +action_space: Space
+                +reset(seed) tuple[obs, info]
+                +step(action) tuple[obs, reward, terminated, truncated, info]
+                +render() None
+                +close() None
+                }
 
-        <div class="code-block">
-            <code><pre>import gymnasium as gym
+                class StreetCrossingEnv {
+                +config: StreetCrossingConfig
+                +traffic_generator: TrafficGenerator
+                +agent_position: int
+                +cars: list~Car~
+                +_get_obs() dict
+                +_check_collision() bool
+                }
+
+                Env <|-- StreetCrossingEnv </div>
+            </div>
+
+            <div class="code-block">
+                <code><pre>import gymnasium as gym
 import rl_playground.envs  # Registers the environment
 
 # Create the environment
@@ -187,27 +191,27 @@ for _ in range(100):
         break
 
 env.close()</pre></code>
-        </div>
+            </div>
 
-        <div class="card-grid">
-            <div class="card">
-                <h3>Observation Space</h3>
-                <p>We use a <code>Dict</code> space combining:</p>
-                <ul style="margin-top: 0.5rem; padding-left: 1.5rem; color: var(--text-secondary);">
-                    <li><strong>agent_position</strong>: Discrete(n+2)</li>
-                    <li><strong>car_distances</strong>: Box(0, ∞, shape=(n,))</li>
-                    <li><strong>car_velocities</strong>: Box(0, 100, shape=(n,))</li>
-                </ul>
+            <div class="card-grid">
+                <div class="card">
+                    <h3>Observation Space</h3>
+                    <p>We use a <code>Dict</code> space combining:</p>
+                    <ul style="margin-top: 0.5rem; padding-left: 1.5rem; color: var(--text-secondary);">
+                        <li><strong>agent_position</strong>: Discrete(n+2)</li>
+                        <li><strong>car_distances</strong>: Box(0, ∞, shape=(n,))</li>
+                        <li><strong>car_velocities</strong>: Box(0, 100, shape=(n,))</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Action Space</h3>
+                    <p>Simple <code>Discrete(2)</code> actions:</p>
+                    <ul style="margin-top: 0.5rem; padding-left: 1.5rem; color: var(--text-secondary);">
+                        <li><strong>0 - Wait</strong>: Stay in current position</li>
+                        <li><strong>1 - Walk</strong>: Move forward one lane</li>
+                    </ul>
+                </div>
             </div>
-            <div class="card">
-                <h3>Action Space</h3>
-                <p>Simple <code>Discrete(2)</code> actions:</p>
-                <ul style="margin-top: 0.5rem; padding-left: 1.5rem; color: var(--text-secondary);">
-                    <li><strong>0 - Wait</strong>: Stay in current position</li>
-                    <li><strong>1 - Walk</strong>: Move forward one lane</li>
-                </ul>
-            </div>
-        </div>
     </section>
 
     <!-- Environment Section -->
@@ -220,64 +224,64 @@ env.close()</pre></code>
         <div class="diagram-container">
             <h4>Street Crossing State Diagram</h4>
             <div class="mermaid">
-stateDiagram-v2
-    [*] --> Start: reset()
-    Start --> Lane1: Walk
-    Start --> Start: Wait
-    Lane1 --> Lane2: Walk
-    Lane1 --> Lane1: Wait
-    Lane1 --> Collision: Car hit
-    Lane2 --> Lane3: Walk
-    Lane2 --> Lane2: Wait
-    Lane2 --> Collision: Car hit
-    Lane3 --> Lane4: Walk
-    Lane3 --> Lane3: Wait
-    Lane3 --> Collision: Car hit
-    Lane4 --> Goal: Walk
-    Lane4 --> Lane4: Wait
-    Lane4 --> Collision: Car hit
-    Goal --> [*]: +100 reward
-    Collision --> [*]: -100 reward
+                stateDiagram-v2
+                [*] --> Start: reset()
+                Start --> Lane1: Walk
+                Start --> Start: Wait
+                Lane1 --> Lane2: Walk
+                Lane1 --> Lane1: Wait
+                Lane1 --> Collision: Car hit
+                Lane2 --> Lane3: Walk
+                Lane2 --> Lane2: Wait
+                Lane2 --> Collision: Car hit
+                Lane3 --> Lane4: Walk
+                Lane3 --> Lane3: Wait
+                Lane3 --> Collision: Car hit
+                Lane4 --> Goal: Walk
+                Lane4 --> Lane4: Wait
+                Lane4 --> Collision: Car hit
+                Goal --> [*]: +100 reward
+                Collision --> [*]: -100 reward
             </div>
         </div>
 
         <div class="card" style="margin-bottom: 2rem;">
             <h3>Environment Components</h3>
-            
+
             <div class="diagram-container">
                 <h4>System Architecture</h4>
                 <div class="mermaid">
-flowchart TB
-    subgraph Environment
-        SC[StreetCrossingEnv]
-        CFG[Config]
-        TG[TrafficGenerator]
-    end
-    
-    subgraph Traffic
-        CAR1[Car 1]
-        CAR2[Car 2]
-        CARN[Car N]
-    end
-    
-    subgraph Agent
-        OBS[Observation]
-        ACT[Action]
-        REW[Reward]
-    end
-    
-    SC --> CFG
-    SC --> TG
-    TG --> CAR1
-    TG --> CAR2
-    TG --> CARN
-    
-    SC --> OBS
-    ACT --> SC
-    SC --> REW
-    
-    style SC fill:#6366f1,stroke:#4f46e5,color:#fff
-    style TG fill:#10b981,stroke:#059669,color:#fff
+                    flowchart TB
+                    subgraph Environment
+                    SC[StreetCrossingEnv]
+                    CFG[Config]
+                    TG[TrafficGenerator]
+                    end
+
+                    subgraph Traffic
+                    CAR1[Car 1]
+                    CAR2[Car 2]
+                    CARN[Car N]
+                    end
+
+                    subgraph Agent
+                    OBS[Observation]
+                    ACT[Action]
+                    REW[Reward]
+                    end
+
+                    SC --> CFG
+                    SC --> TG
+                    TG --> CAR1
+                    TG --> CAR2
+                    TG --> CARN
+
+                    SC --> OBS
+                    ACT --> SC
+                    SC --> REW
+
+                    style SC fill:#6366f1,stroke:#4f46e5,color:#fff
+                    style TG fill:#10b981,stroke:#059669,color:#fff
                 </div>
             </div>
         </div>
@@ -285,10 +289,10 @@ flowchart TB
         <div class="card">
             <h3>Traffic Generation: Poisson Process</h3>
             <p>
-                Real traffic arrivals are modeled using a <strong>Poisson process</strong>, 
+                Real traffic arrivals are modeled using a <strong>Poisson process</strong>,
                 where inter-arrival times follow an exponential distribution.
             </p>
-            
+
             <div class="formula">
                 P(arrival in Δt) = 1 - e<sup>-λΔt</sup>
                 <br><br>
@@ -296,7 +300,7 @@ flowchart TB
             </div>
 
             <p style="margin-top: 1rem; color: var(--text-secondary);">
-                This approach is backed by traffic flow theory and produces realistic 
+                This approach is backed by traffic flow theory and produces realistic
                 gap distributions that match observed pedestrian crossing behaviors.
             </p>
         </div>
@@ -311,8 +315,8 @@ flowchart TB
 
         <div class="callout warning">
             <div class="callout-title">⚠️ Engineering Assumptions</div>
-            <p>All parameters are based on published research and standard traffic engineering practices. 
-            Sources are documented below for examination justification.</p>
+            <p>All parameters are based on published research and standard traffic engineering practices.
+                Sources are documented below for examination justification.</p>
         </div>
 
         <table class="data-table">
@@ -417,17 +421,17 @@ flowchart TB
         <div class="card" style="margin-bottom: 2rem;">
             <h3>Why REINFORCE?</h3>
             <p>
-                The assignment specifies REINFORCE, a foundational policy gradient algorithm. 
-                Unlike value-based methods (Q-learning), REINFORCE directly learns the policy 
+                The assignment specifies REINFORCE, a foundational policy gradient algorithm.
+                Unlike value-based methods (Q-learning), REINFORCE directly learns the policy
                 π(a|s) — the probability of taking action a in state s.
             </p>
-            
+
             <div class="card-grid" style="margin-top: 1.5rem;">
                 <div style="text-align: center;">
                     <div class="card-icon primary" style="margin: 0 auto 1rem;">✓</div>
                     <strong>Advantages</strong>
                     <p style="color: var(--text-secondary); font-size: 0.9rem;">
-                        Handles stochastic policies, works with continuous actions, 
+                        Handles stochastic policies, works with continuous actions,
                         theoretically guaranteed to converge
                     </p>
                 </div>
@@ -443,9 +447,10 @@ flowchart TB
 
         <div class="card">
             <h3>The REINFORCE Update Rule</h3>
-            
+
             <div class="formula">
-                ∇<sub>θ</sub>J(θ) ≈ Σ<sub>t=0</sub><sup>T</sup> ∇<sub>θ</sub> log π<sub>θ</sub>(a<sub>t</sub> | s<sub>t</sub>) · G<sub>t</sub>
+                ∇<sub>θ</sub>J(θ) ≈ Σ<sub>t=0</sub><sup>T</sup> ∇<sub>θ</sub> log π<sub>θ</sub>(a<sub>t</sub> |
+                s<sub>t</sub>) · G<sub>t</sub>
             </div>
 
             <p style="margin-top: 1rem; color: var(--text-secondary);">Where:</p>
@@ -458,26 +463,26 @@ flowchart TB
             <div class="diagram-container" style="margin-top: 1.5rem;">
                 <h4>Policy Network Architecture</h4>
                 <div class="mermaid">
-flowchart LR
-    subgraph Input
-        S[State<br/>9 dims]
-    end
-    
-    subgraph Hidden
-        H1[FC + ReLU<br/>64 units]
-        H2[FC + ReLU<br/>64 units]
-    end
-    
-    subgraph Output
-        O[Softmax<br/>2 actions]
-    end
-    
-    S --> H1 --> H2 --> O
-    
-    style S fill:#10b981,stroke:#059669,color:#fff
-    style H1 fill:#6366f1,stroke:#4f46e5,color:#fff
-    style H2 fill:#6366f1,stroke:#4f46e5,color:#fff
-    style O fill:#f59e0b,stroke:#d97706,color:#fff
+                    flowchart LR
+                    subgraph Input
+                    S[State<br />9 dims]
+                    end
+
+                    subgraph Hidden
+                    H1[FC + ReLU<br />64 units]
+                    H2[FC + ReLU<br />64 units]
+                    end
+
+                    subgraph Output
+                    O[Softmax<br />2 actions]
+                    end
+
+                    S --> H1 --> H2 --> O
+
+                    style S fill:#10b981,stroke:#059669,color:#fff
+                    style H1 fill:#6366f1,stroke:#4f46e5,color:#fff
+                    style H2 fill:#6366f1,stroke:#4f46e5,color:#fff
+                    style O fill:#f59e0b,stroke:#d97706,color:#fff
                 </div>
             </div>
         </div>
@@ -547,8 +552,8 @@ flowchart LR
             <div class="timeline-item">
                 <h4>2. State Representation</h4>
                 <p>
-                    We use <strong>relative distances</strong> instead of absolute coordinates. 
-                    This generalizes better—the agent learns "car is 20m away" rather than 
+                    We use <strong>relative distances</strong> instead of absolute coordinates.
+                    This generalizes better—the agent learns "car is 20m away" rather than
                     "car is at position x=500".
                 </p>
             </div>
@@ -568,7 +573,7 @@ flowchart LR
             <div class="timeline-item">
                 <h4>4. Action Space</h4>
                 <p>
-                    We chose simple binary actions (Wait/Walk) for initial implementation. 
+                    We chose simple binary actions (Wait/Walk) for initial implementation.
                     Future extensions could include:
                 </p>
                 <ul style="padding-left: 1.5rem; color: var(--text-secondary);">
@@ -669,9 +674,222 @@ flowchart LR
         <div class="callout success" style="margin-top: 2rem;">
             <div class="callout-title">🚀 Ready for Training</div>
             <p>
-                The environment is fully implemented, tested, and ready for REINFORCE training. 
+                The environment is fully implemented, tested, and ready for REINFORCE training.
                 Run <code>uv run python scripts/train.py --episodes 1000</code> to begin.
             </p>
+        </div>
+    </section>
+
+    <!-- Fine-Tuning Section -->
+    <section id="fine-tuning" class="section reveal">
+        <div class="section-header">
+            <h2>🔧 Fine-Tuning & Training</h2>
+            <p>Strategies for achieving positive training results</p>
+        </div>
+
+        <div class="callout warning" style="margin-bottom: 2rem;">
+            <div class="callout-title">⚠️ The Challenge</div>
+            <p>
+                The default 4-lane, high-traffic environment is very difficult. Initial training showed
+                0% success rate with frequent collisions. This section documents the strategies used
+                to achieve successful learning.
+            </p>
+        </div>
+
+        <div class="card" style="margin-bottom: 2rem;">
+            <h3>1. Reward Shaping</h3>
+            <p>
+                The original sparse reward (only +100 at goal, -100 at collision) made learning difficult.
+                We implemented <strong>reward shaping</strong> to provide intermediate feedback:
+            </p>
+
+            <table class="data-table" style="margin-top: 1rem;">
+                <thead>
+                    <tr>
+                        <th>Event</th>
+                        <th>Original</th>
+                        <th>Improved</th>
+                        <th>Rationale</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>🎉 Reach Goal</td>
+                        <td>+100</td>
+                        <td style="color: var(--secondary);">+100</td>
+                        <td>Unchanged - main objective</td>
+                    </tr>
+                    <tr>
+                        <td>💥 Collision</td>
+                        <td>-100</td>
+                        <td style="color: var(--danger);">-100</td>
+                        <td>Unchanged - critical penalty</td>
+                    </tr>
+                    <tr>
+                        <td>✅ Cross Lane Safely</td>
+                        <td>0</td>
+                        <td style="color: var(--secondary);">+10</td>
+                        <td><strong>NEW:</strong> Progress bonus guides learning</td>
+                    </tr>
+                    <tr>
+                        <td>⏱️ Each Step</td>
+                        <td>-1.0</td>
+                        <td style="color: var(--accent);">-0.5</td>
+                        <td>Reduced to avoid rushing into traffic</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="code-block" style="margin-top: 1rem;">
+                <code><pre># config.py - Updated reward parameters
+reward_collision: float = -100.0
+reward_goal: float = 100.0
+reward_step: float = -0.5      # Reduced from -1.0
+reward_progress: float = 10.0  # NEW: +10 for each lane crossed safely</pre></code>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 2rem;">
+            <h3>2. Curriculum Learning</h3>
+            <p>
+                Start with an easier environment and gradually increase difficulty:
+            </p>
+
+            <div class="diagram-container">
+                <h4>Training Curriculum</h4>
+                <div class="mermaid">
+                    flowchart LR
+                    P1[Phase 1<br />2 lanes<br />λ=0.2] --> P2[Phase 2<br />4 lanes<br />λ=0.3]
+                    P2 --> P3[Phase 3<br />4 lanes<br />λ=0.5]
+
+                    style P1 fill:#10b981,stroke:#059669,color:#fff
+                    style P2 fill:#f59e0b,stroke:#d97706,color:#fff
+                    style P3 fill:#ef4444,stroke:#dc2626,color:#fff
+                </div>
+            </div>
+
+            <div class="code-block" style="margin-top: 1rem;">
+                <code><pre># Phase 1: Easy (2 lanes, low traffic)
+uv run python scripts/train.py --episodes 2000 --num-lanes 2 --arrival-rate 0.2
+
+# Phase 2: Medium (4 lanes, moderate traffic)
+uv run python scripts/train.py --episodes 3000 --num-lanes 4 --arrival-rate 0.3
+
+# Phase 3: Hard (4 lanes, rush hour)
+uv run python scripts/train.py --episodes 5000 --num-lanes 4 --arrival-rate 0.5</pre></code>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 2rem;">
+            <h3>3. Hyperparameter Recommendations</h3>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Default</th>
+                        <th>Recommended</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Learning Rate</td>
+                        <td>0.001</td>
+                        <td style="color: var(--secondary);">0.0005-0.001</td>
+                        <td>Lower for stability</td>
+                    </tr>
+                    <tr>
+                        <td>Hidden Dim</td>
+                        <td>64</td>
+                        <td style="color: var(--secondary);">64-128</td>
+                        <td>Larger for complex patterns</td>
+                    </tr>
+                    <tr>
+                        <td>Gamma (γ)</td>
+                        <td>0.99</td>
+                        <td style="color: var(--secondary);">0.95</td>
+                        <td>Focus on immediate rewards</td>
+                    </tr>
+                    <tr>
+                        <td>Episodes</td>
+                        <td>1000</td>
+                        <td style="color: var(--secondary);">2000-5000</td>
+                        <td>REINFORCE needs many samples</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h3>4. Training Results</h3>
+            <p>
+                With reward shaping on the easier 2-lane environment (500 episodes):
+            </p>
+
+            <div class="card-grid" style="margin-top: 1rem;">
+                <div
+                    style="text-align: center; padding: 1rem; background: rgba(16, 185, 129, 0.1); border-radius: 12px;">
+                    <div style="font-size: 2.5rem; font-weight: 700; color: var(--secondary);">53.6%</div>
+                    <p style="color: var(--text-secondary);">Success Rate</p>
+                </div>
+                <div
+                    style="text-align: center; padding: 1rem; background: rgba(99, 102, 241, 0.1); border-radius: 12px;">
+                    <div style="font-size: 2.5rem; font-weight: 700; color: var(--primary);">+9.26</div>
+                    <p style="color: var(--text-secondary);">Mean Reward</p>
+                </div>
+                <div
+                    style="text-align: center; padding: 1rem; background: rgba(245, 158, 11, 0.1); border-radius: 12px;">
+                    <div style="font-size: 2.5rem; font-weight: 700; color: var(--accent);">+105</div>
+                    <p style="color: var(--text-secondary);">Best Episode</p>
+                </div>
+            </div>
+
+            <div class="callout success" style="margin-top: 1.5rem;">
+                <div class="callout-title">🎉 Successful Crossing Example</div>
+                <p>
+                    Episode 3 Summary: 11 steps, +105 total reward<br>
+                    Agent waits for safe gap → Enters lane 1 → Waits for lane 2 → Crosses to goal
+                </p>
+            </div>
+
+            <div style="margin-top: 2rem;">
+                <h4 style="margin-bottom: 1rem;">Training Curves: Before vs After</h4>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                    <div>
+                        <p style="color: var(--danger); font-weight: 600; margin-bottom: 0.5rem;">❌ Before (No Reward
+                            Shaping)</p>
+                        <img src="assets/training_curve_old.png" alt="Old training curve - failing"
+                            style="width: 100%; border-radius: 12px; border: 1px solid var(--danger);">
+                        <p style="margin-top: 0.5rem; color: var(--text-secondary); font-size: 0.85rem;">
+                            4 lanes, λ=0.5, 100 episodes<br>
+                            Moving average trends <strong>downward</strong> → agent failing
+                        </p>
+                    </div>
+                    <div>
+                        <p style="color: var(--secondary); font-weight: 600; margin-bottom: 0.5rem;">✅ After (With
+                            Reward Shaping)</p>
+                        <img src="assets/training_curve.png" alt="New training curve - learning"
+                            style="width: 100%; border-radius: 12px; border: 1px solid var(--secondary);">
+                        <p style="margin-top: 0.5rem; color: var(--text-secondary); font-size: 0.85rem;">
+                            2 lanes, λ=0.2, 500 episodes<br>
+                            Moving average trends <strong>upward</strong> → agent learning!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="callout info" style="margin-top: 1.5rem;">
+                    <div class="callout-title">📊 How to Read Training Curves</div>
+                    <ul style="margin-top: 0.5rem; padding-left: 1.5rem; color: var(--text-secondary);">
+                        <li><strong>Blue line:</strong> Individual episode rewards (high variance is normal for
+                            REINFORCE)</li>
+                        <li><strong>Red line:</strong> 50-episode moving average (should trend upward)</li>
+                        <li><strong>+100 peaks:</strong> Successful crossings</li>
+                        <li><strong>-100 valleys:</strong> Collisions</li>
+                    </ul>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -687,7 +905,7 @@ flowchart LR
                 <div class="card-icon primary">🎓</div>
                 <h3>Hyperparameter Tuning</h3>
                 <p>
-                    Experiment with learning rates, discount factors, and network architectures 
+                    Experiment with learning rates, discount factors, and network architectures
                     to improve convergence speed and final performance.
                 </p>
             </div>
@@ -695,7 +913,7 @@ flowchart LR
                 <div class="card-icon secondary">🚦</div>
                 <h3>Traffic Scenarios</h3>
                 <p>
-                    Add varying traffic densities, traffic lights, and bidirectional lanes 
+                    Add varying traffic densities, traffic lights, and bidirectional lanes
                     to increase environment complexity.
                 </p>
             </div>
@@ -703,7 +921,7 @@ flowchart LR
                 <div class="card-icon accent">🧪</div>
                 <h3>Algorithm Comparison</h3>
                 <p>
-                    Implement PPO, A2C, or DQN to compare sample efficiency and 
+                    Implement PPO, A2C, or DQN to compare sample efficiency and
                     final policy quality against REINFORCE baseline.
                 </p>
             </div>
@@ -782,9 +1000,9 @@ flowchart LR
 
         // Learning Curve Chart
         const learningCtx = document.getElementById('learningChart').getContext('2d');
-        
+
         // Generate sample learning curve data
-        const episodes = Array.from({length: 100}, (_, i) => i * 10);
+        const episodes = Array.from({ length: 100 }, (_, i) => i * 10);
         const rewards = episodes.map(e => {
             const progress = 1 - Math.exp(-e / 300);
             return -50 + 150 * progress + (Math.random() - 0.5) * 30;
@@ -844,7 +1062,7 @@ flowchart LR
                 const windowHeight = window.innerHeight;
                 const elementTop = element.getBoundingClientRect().top;
                 const elementVisible = 150;
-                
+
                 if (elementTop < windowHeight - elementVisible) {
                     element.classList.add('active');
                 }
@@ -855,4 +1073,5 @@ flowchart LR
         reveal(); // Initial check
     </script>
 </body>
+
 </html>

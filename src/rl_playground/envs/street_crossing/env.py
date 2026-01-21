@@ -164,6 +164,9 @@ class StreetCrossingEnv(gym.Env):
             if self.agent_position <= self.config.num_lanes:
                 self.agent_position += 1
 
+        # Track if we made progress (crossed into a new lane)
+        made_progress = self.agent_position > old_position and old_position > 0
+
         # Update traffic
         self.cars = self.traffic_generator.update_traffic(
             cars=self.cars,
@@ -179,7 +182,7 @@ class StreetCrossingEnv(gym.Env):
         reached_goal = self.agent_position > self.config.num_lanes
 
         # Calculate reward
-        reward = self._calculate_reward(collision, reached_goal)
+        reward = self._calculate_reward(collision, reached_goal, made_progress)
 
         # Determine if episode is done
         terminated = collision or reached_goal
@@ -251,13 +254,14 @@ class StreetCrossingEnv(gym.Env):
 
         return False
 
-    def _calculate_reward(self, collision: bool, reached_goal: bool) -> float:
+    def _calculate_reward(self, collision: bool, reached_goal: bool, made_progress: bool = False) -> float:
         """
         Calculate the reward for the current step.
 
         Args:
             collision: Whether a collision occurred
             reached_goal: Whether the agent reached the goal
+            made_progress: Whether the agent successfully crossed a lane
 
         Returns:
             The reward value
@@ -266,7 +270,15 @@ class StreetCrossingEnv(gym.Env):
             return self.config.reward_collision
         if reached_goal:
             return self.config.reward_goal
-        return self.config.reward_step
+        
+        # Base step penalty
+        reward = self.config.reward_step
+        
+        # Progress bonus for crossing a lane safely
+        if made_progress:
+            reward += self.config.reward_progress
+        
+        return reward
 
     def render(self) -> str | None:
         """

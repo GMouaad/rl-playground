@@ -47,7 +47,8 @@ class StreetCrossingConfig:
     # Reward parameters
     reward_collision: float = -100.0
     reward_goal: float = 100.0
-    reward_step: float = -1.0
+    reward_step: float = -0.5  # Reduced from -1.0 to avoid rushing
+    reward_progress: float = 10.0  # Bonus for crossing each lane
 
     # Derived properties
     @property
